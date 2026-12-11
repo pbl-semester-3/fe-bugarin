@@ -171,6 +171,7 @@ export type AdminKlienDetail = {
     alergiMakanan: string | null;
     ptId: number | null;
     ptNama: string | null;
+    ptFotoUrl?: string | null;
     fotoUrl: string | null;
     tujuan: "turun_bb" | "naik_bb" | null;
     progress: number;

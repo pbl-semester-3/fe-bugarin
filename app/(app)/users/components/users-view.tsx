@@ -33,7 +33,7 @@ export function UsersView({ initialTab }: { initialTab: TabValue }) {
   const [thirdFilter, setThirdFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
-  const [viewTarget, setViewTarget] = useState<ClientRow | null>(null);
+  const [viewTargetId, setViewTargetId] = useState<number | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<
     | { type: "klien"; row: ClientRow }
     | { type: "pt"; row: TrainerRow }
@@ -62,6 +62,13 @@ export function UsersView({ initialTab }: { initialTab: TabValue }) {
           : null,
       })),
     [klienData, trainerPhotoByName]
+  );
+  const viewTarget = useMemo(
+    () =>
+      viewTargetId !== null
+        ? (clients.find((client) => client.id === viewTargetId) ?? null)
+        : null,
+    [clients, viewTargetId]
   );
   const totalActiveClients = dashboard?.totalKlien ?? 0;
   const clientsConnectedToPT = dashboard?.totalPairingAktif ?? 0;
@@ -318,7 +325,7 @@ export function UsersView({ initialTab }: { initialTab: TabValue }) {
           ) : (
             <KlienTable
               rows={pagedClients}
-              onView={setViewTarget}
+              onView={(row) => setViewTargetId(row.id)}
               onDelete={(row) => setDeleteTarget({ type: "klien", row })}
             />
           )
@@ -347,7 +354,11 @@ export function UsersView({ initialTab }: { initialTab: TabValue }) {
 
       <CreateTrainerDialog open={createOpen} onOpenChange={setCreateOpen} />
 
-      <KlienDetailDialog row={viewTarget} onClose={() => setViewTarget(null)} />
+      <KlienDetailDialog
+        row={viewTarget}
+        trainerPhotoByName={trainerPhotoByName}
+        onClose={() => setViewTargetId(null)}
+      />
 
       <ConfirmDeleteDialog
         open={deleteTarget !== null}

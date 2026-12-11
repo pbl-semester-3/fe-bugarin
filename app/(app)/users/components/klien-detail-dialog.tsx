@@ -37,9 +37,11 @@ function InfoItem({ label, value }: { label: string; value: string }) {
 // Modal "Lihat" data klien (read-only).
 export function KlienDetailDialog({
   row,
+  trainerPhotoByName,
   onClose,
 }: {
   row: ClientRow | null;
+  trainerPhotoByName?: Map<string, string | null>;
   onClose: () => void;
 }) {
   const { data, isLoading, isError } = useAdminKlienDetail(row?.id ?? null);
@@ -60,6 +62,11 @@ export function KlienDetailDialog({
   const nama = profile?.nama ?? row.name;
   const email = data?.email ?? row.email;
   const trainer = profile?.ptNama ?? row.trainer;
+  const trainerPhotoUrl =
+    profile?.ptFotoUrl ??
+    (trainer ? trainerPhotoByName?.get(trainer) : null) ??
+    (trainer === row.trainer ? row.trainerPhotoUrl : null) ??
+    null;
   const fotoUrl = profile?.fotoUrl ?? row.photoUrl;
 
   return (
@@ -143,7 +150,7 @@ export function KlienDetailDialog({
             </p>
             {trainer ? (
               <div className="mt-2 flex items-center gap-2 rounded-control bg-admin-low px-3 py-2">
-                <Avatar name={trainer} size={32} />
+                <Avatar name={trainer} src={trainerPhotoUrl} size={32} />
                 <p className="text-xs font-semibold text-admin-heading">
                   {trainer}
                 </p>
